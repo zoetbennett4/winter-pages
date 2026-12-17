@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createTimer,durationMs,remainingMs,displayTime,reconcileTimer,startTimer,pauseTimer,resetTimer,selectPhase,configureTimer,validateTimer} from '../pomodoro.js';
+test('standard durations',()=>{let t=createTimer();assert.equal(displayTime(t),'25:00');assert.equal(durationMs(t,'short'),300000);assert.equal(durationMs(t,'long'),900000);});
+test('absolute deadline survives suspension',()=>{let t=startTimer(createTimer(),100000);assert.equal(displayTime(t,700000),'15:00');});
+test('pause and resume preserve remaining time',()=>{let t=pauseTimer(startTimer(createTimer(),1000),61000);assert.equal(t.remainingMs,1440000);assert.equal(startTimer(t,500000).endsAt,1940000);});
+test('focus completion increments once and prepares a paused break',()=>{let r=reconcileTimer(startTimer(createTimer(),0),1500000);assert.equal(r.completed,'focus');assert.equal(r.timer.phase,'short');assert.equal(r.timer.completedFocus,1);assert.equal(r.timer.running,false);assert.equal(reconcileTimer(r.timer,1600000).completed,null);});
+test('fourth focus prepares long break',()=>{let r=reconcileTimer(startTimer({...createTimer(),completedFocus:3},0),1500000);assert.equal(r.timer.phase,'long');assert.equal(displayTime(r.timer),'15:00');});
+test('break completion returns to paused focus',()=>{for(let phase of ['short','long']){let t=startTimer(selectPhase(createTimer(),phase),0),r=reconcileTimer(t,durationMs(t));assert.equal(r.timer.phase,'focus');assert.equal(r.timer.running,false);}});
+test('long absence does not invent repeated cycles',()=>{let r=reconcileTimer(startTimer(createTimer(),0),12*3600000);assert.equal(r.timer.completedFocus,1);assert.equal(r.timer.phase,'short');});
+test('reset preserves completed count',()=>{let t=resetTimer(startTimer({...selectPhase(createTimer(),'long'),completedFocus:4},0));assert.equal(t.running,false);assert.equal(t.completedFocus,4);assert.equal(displayTime(t),'15:00');});
+test('mode selection pauses and resets',()=>{let t=selectPhase(startTimer(createTimer(),0),'short');assert.equal(t.running,false);assert.equal(displayTime(t),'05:00');});
+test('backup retains running deadline',()=>{let t=startTimer(createTimer(),1000),r=validateTimer(JSON.parse(JSON.stringify(t)));assert.deepEqual(r,t);assert.equal(displayTime(r,601000),'15:00');});
+test('configuration updates idle duration and preserves running deadline',()=>{assert.equal(displayTime(configureTimer(createTimer(),{focusMinutes:40})),'40:00');let t=startTimer(createTimer(),1000);assert.equal(configureTimer(t,{focusMinutes:40}).endsAt,t.endsAt);});
+test('configuration preserves a partly completed paused timer',()=>{let t=pauseTimer(startTimer(createTimer(),0),60000);assert.equal(configureTimer(t,{focusMinutes:40}).remainingMs,1440000);});
+test('malformed timer backup is rejected',()=>{assert.throws(()=>validateTimer({...createTimer(),phase:'invalid'}));assert.throws(()=>configureTimer(createTimer(),{focusMinutes:0}));assert.throws(()=>validateTimer({...createTimer(),running:true,endsAt:NaN}));assert.throws(()=>validateTimer({...createTimer(),completedFocus:-1}));});

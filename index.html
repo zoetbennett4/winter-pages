@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#204c3c">
+  <meta name="description" content="Reading goals and progress.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Winter Pages">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <title>Winter Pages</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a href="#today" class="brand" aria-label="Winter Pages, today"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 12c-4-3-9-3-14-2v22c5-1 10-1 14 2 4-3 9-3 14-2V10c-5-1-10-1-14 2Z" stroke="currentColor" stroke-width="2"/><path d="M20 12v22M10 17c3 0 5 0 7 1M23 18c2-1 4-1 7-1M10 23c3 0 5 0 7 1M23 24c2-1 4-1 7-1" stroke="currentColor" stroke-width="1.5"/><path d="m29 2 1.1 3.9L34 7l-3.9 1.1L29 12l-1.1-3.9L24 7l3.9-1.1L29 2Z" fill="currentColor"/></svg></span><span>Winter Pages</span></a>
+      <div class="top-actions"><span id="save-status" class="save-status">Saved on this device</span><button class="icon-button" data-action="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9.6 3-.5 2.1-1.5.9-2.1-.6-2.4 4.2 1.6 1.5v1.8l-1.6 1.5 2.4 4.2 2.1-.6 1.5.9.5 2.1h4.8l.5-2.1 1.5-.9 2.1.6 2.4-4.2-1.6-1.5v-1.8l1.6-1.5-2.4-4.2-2.1.6-1.5-.9L14.4 3Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    </header>
+    <section class="pomodoro" aria-label="Pomodoro timer"><div class="timer-readout"><select id="timer-phase" aria-label="Timer mode"><option value="focus">Focus</option><option value="short">Short break</option><option value="long">Long break</option></select><output id="timer-time" role="timer" aria-live="off">25:00</output></div><div class="timer-controls"><button type="button" class="timer-start" id="timer-toggle" data-action="timer-toggle" aria-label="Start timer">Start</button><button type="button" class="timer-reset" data-action="timer-reset" aria-label="Reset timer">Reset</button></div></section>
+    <main id="main" tabindex="-1"></main>
+    
+  </div>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button data-view="today" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/></svg><span>Today</span></button>
+    <button data-view="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5M17 3v5M3 11h18M7 15h3M14 15h3M7 18h3"/></svg><span>Plan</span></button>
+    <button data-view="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7v5h5M4.5 11a8 8 0 1 1 1.2 6M12 7v5l3 2"/></svg><span>Log</span></button>
+  </nav>
+  <dialog id="modal"><div id="modal-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <noscript><p class="noscript">Please enable JavaScript to use your reading tracker.</p></noscript>
+  <script type="module" src="./app.js?v=3"></script>
+</body>
+</html>
